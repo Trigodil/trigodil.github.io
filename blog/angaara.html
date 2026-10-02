@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Building Angaara: group chat that keeps its secrets</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=JetBrains+Mono:wght@400&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #ffe5d4;
+    color: #111111;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 18px;
+    line-height: 1.75;
+    padding-inline: 20px;
+  }
+
+  .wrap {
+    max-width: 860px;
+    margin-inline: auto;
+    padding-block: 48px 96px;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 7vw, 3rem);
+    font-weight: 900;
+    line-height: 1.1;
+    color: #111111;
+    margin-bottom: 20px;
+    text-wrap: balance;
+  }
+
+  .meta {
+    font-size: 14px;
+    color: #5c4a42;
+    margin-bottom: 36px;
+  }
+
+  h2 {
+    font-size: clamp(1.5rem, 4.5vw, 2rem);
+    font-weight: 900;
+    color: #6b0f1a;
+    margin-top: 52px;
+    margin-bottom: 14px;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  p { margin-bottom: 20px; }
+
+  ul { margin: 0 0 24px 22px; }
+  li { margin-bottom: 8px; }
+
+  a { color: #6b0f1a; text-decoration: underline; }
+  a:hover { color: #111111; }
+
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8em;
+    background: #f7cdb3;
+    padding: 2px 5px;
+    border-radius: 3px;
+  }
+
+  .shots {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 0 0 40px;
+  }
+
+  .shots a { display: block; }
+
+  .shots img {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid #e8b89c;
+  }
+
+  .shots a:hover img { border-color: #6b0f1a; }
+
+  @media (max-width: 600px) {
+    .shots { gap: 6px; }
+  }
+
+  @media (max-width: 480px) {
+    h1 { font-size: 1.8rem; }
+    h2 { font-size: 1.4rem; }
+    body { font-size: 17px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Building Angaara: group chat that keeps its secrets</h1>
+  <p class="meta">October 2026</p>
+
+  <div class="shots">
+    <a href="angaara/1-homepage.jpg"><img src="angaara/1-homepage.jpg" alt="The Angaara homepage" loading="lazy"></a>
+    <a href="angaara/2-login.jpg"><img src="angaara/2-login.jpg" alt="Sign in with any Matrix account" loading="lazy"></a>
+    <a href="angaara/3-server.jpg"><img src="angaara/3-server.jpg" alt="A server with role colours, server tags and a live voice channel" loading="lazy"></a>
+    <a href="angaara/4-server-colours.jpg"><img src="angaara/4-server-colours.jpg" alt="The same server with custom colours" loading="lazy"></a>
+    <a href="angaara/5-voice-call.jpg"><img src="angaara/5-voice-call.jpg" alt="A voice call, each tile coloured from the person's avatar" loading="lazy"></a>
+    <a href="angaara/6-profile.jpg"><img src="angaara/6-profile.jpg" alt="A themed profile card" loading="lazy"></a>
+    <a href="angaara/7-call-settings.jpg"><img src="angaara/7-call-settings.jpg" alt="Call settings with 1440p 60 fps screen share" loading="lazy"></a>
+    <a href="angaara/8-dev-workspace.jpg"><img src="angaara/8-dev-workspace.jpg" alt="The developer workspace with AI review" loading="lazy"></a>
+    <a href="angaara/9-screen-share.jpg"><img src="angaara/9-screen-share.jpg" alt="Screen share in focus" loading="lazy"></a>
+  </div>
+
+  <p>
+    I wanted a group chat that feels like the apps my friends already hang out in, with servers,
+    voice channels and screen share, but where the server can't read a word we say, unfortunately
+    this is rare nowadays. Nothing as far as I know, did both, so I built Angaara.
+  </p>
+
+  <p>
+    This post walks through what it is, how the security works and stuff, and the parts I had the
+    most fun building.
+  </p>
+
+  <h2>What Angaara is</h2>
+
+  <p>
+    Angaara is an open source chat client for <a href="https://matrix.org">Matrix</a>, the open
+    protocol for decentralised, and encrypted messaging. It started as a fork of
+    <a href="https://github.com/cinnyapp/cinny">Cinny</a>, a clean Matrix web client, and it is
+    licensed AGPL-3.0, so it stays open source.
+  </p>
+
+  <p>
+    Because it speaks Matrix, so you don't need an account with the app, this is optional if you
+    decide to support it. Sign in with any Matrix account, on matrix.org, on a friend's server, or
+    on one you run yourself. Your messages live on your homeserver.
+  </p>
+
+  <p>On top of Cinny I added the things people expect from a modern community app:</p>
+
+  <ul>
+    <li>Servers with text and voice channels, roles, role colours and server tags</li>
+    <li>Voice and video calls with screen share, a soundboard and a Voice Connected bar</li>
+    <li>Themes for servers and profiles, so every community looks like its own place</li>
+    <li>A developer workspace for writing and running bots in the browser</li>
+    <li>All the fun and cosmetics stuff</li>
+  </ul>
+
+  <h2>Security first</h2>
+
+  <p>
+    Every DM is end-to-end encrypted from the first message, using Matrix's Olm and Megolm
+    protocols through vodozemac, the Rust crypto library compiled to WebAssembly. The homeserver
+    relays ciphertext it cannot read.
+  </p>
+
+  <p>
+    Encryption only helps if you know who is on the other end, so every device can be verified
+    with emoji comparison. If a friend's new phone doesn't match, you see it, this is one of the
+    more features I am proud of.
+  </p>
+
+  <p>Encryption also can't stop someone sending you a bad file, so Angaara checks files before you open them:</p>
+
+  <ul>
+    <li>Spots disguises like <code>contract_final.pdf.lnk</code>, a shortcut pretending to be a PDF</li>
+    <li>Flags scripts, HTML smuggling, Office tricks and disk images</li>
+    <li>Inspects Windows programs for signing, packing and risky imports</li>
+    <li>Runs YARA rules in a web worker, in your browser, so the file never leaves your device</li>
+    <li>Looks up known files by hash against CIRCL's database</li>
+  </ul>
+
+  <p>
+    On the server side I kept the backend small. Abuse limits are counted per IP, but only a hash
+    of the IP is stored, and it is pruned after a week.
+  </p>
+
+  <h2>Voice, video and screen share</h2>
+
+  <p>
+    Calls run on Element Call over a LiveKit media server, embedded right into the app. Voice
+    channels are always encrypted: each participant's audio and video is encrypted in their
+    browser before it reaches the server. This was very annoying to implement.
+  </p>
+
+  <p>I rebuilt the call screen so it feels like hanging out as well,</p>
+
+  <ul>
+    <li>Voice channels show who is in them, live, right in the sidebar</li>
+    <li>A Voice Connected bar stays above your profile while you browse other channels</li>
+    <li>Every call tile takes its colour from that person's avatar</li>
+    <li>A soundboard, with sounds sent over encrypted to-device messages</li>
+  </ul>
+
+  <p>
+    Screen share was the part I cared about most. You pick the resolution (720p, 1080p or 1440p)
+    and the frame rate (15, 30 or 60 fps) in Call Settings. The live badge on the stream shows
+    what viewers actually get. I was tired of high end corpo apps paywalling these basic features
+    from the user.
+  </p>
+
+  <p>
+    I also turned off simulcast for screen share. Simulcast sends a few lower-quality copies so
+    weak connections can drop down, but it meant viewers often got a blurry copy of text-heavy
+    screens. Now everyone gets the full stream, tuned for motion at 60 fps and for sharp detail
+    below that.
+  </p>
+
+  <p>The amount of time I spent on this part project was ridiculous, but it was worth it in the end.</p>
+
+  <h2>Server Colors</h2>
+
+  <p>A community should look like itself, so most of Angaara can be themed.</p>
+
+  <ul>
+    <li><strong>Server colours:</strong> an owner picks two colours and an accent, and the whole server turns into that gradient for everyone inside it.</li>
+    <li><strong>Profile themes:</strong> your profile card takes on your own two colours, buttons and all.</li>
+    <li><strong>Panel art:</strong> set an image behind your name in the members list and in your own panel at the bottom left.</li>
+    <li><strong>Roles and server tags:</strong> role colours (gradients too) on names, and a small tag like EMBR next to members who rep their server.</li>
+  </ul>
+
+  <p>
+    Some of these unlock as a server or member levels up, which gives communities something to
+    work toward. The themes themselves are saved in your Matrix profile and room state.
+  </p>
+
+  <h2>Developer workspace and bots</h2>
+
+  <p>
+    Bots are how communities make a server their own, so I wanted building one to take minutes,
+    to make it easier for myself as the community.
+  </p>
+
+  <p>
+    Angaara has a developer workspace built into the app: a full-screen editor with a terminal,
+    where you write a bot and run it without installing anything. An AI review panel(If you
+    choose to connect an API) reads your code and points out problems before you ship.
+  </p>
+
+  <p>Under it sits a Rust bot SDK built on matrix-sdk, with two parts:</p>
+
+  <ul>
+    <li><strong>angaara-bot:</strong> the library for slash commands, embeds and moderation commands like ban, kick and invite</li>
+    <li><strong>angaara-runner:</strong> runs your bots, and only takes orders from cross-signed devices, so a stolen token alone can't drive it</li>
+  </ul>
+
+  <p>
+    Servers also get AutoMod rules and slowmode, with removals shown privately so a moderator's
+    call doesn't turn into a public pile-on.
+  </p>
+
+  <h2>What I learned</h2>
+
+  <p>
+    <strong>Profile before you blame the language.</strong> I was sure JavaScript was the reason
+    the app felt heavy. I was a bit inexperienced at JS at this time, when I profiled it, most of
+    the CPU time was in the Rust crypto running as WebAssembly, decrypting messages. The
+    JavaScript fixes that mattered were small, stop member rows and the user panel from
+    re-rendering when nothing they show has changed, and skip work in hidden tabs. Debugging was
+    quite the experience.
+  </p>
+
+  <p><strong>Safegaurds</strong></p>
+
+  <p>
+    Learnt how to stop spamming, think like in an attackersperspective (in this case spamming,
+    abusing loopholes etc) and proper encryption implementation. It was very fun to work on.
+  </p>
+
+  <p>
+    <strong>Build on open work.</strong> Cinny, Element Call, LiveKit and vodozemac did the
+    hardest parts. Angaara stays AGPL so the next person can do the same.
+  </p>
+
+  <h2>Try it</h2>
+
+  <p>
+    Angaara runs in your browser, with no install. Open <a href="https://angaara.app">angaara.app</a>
+    and sign in with any Matrix account, or read more on the
+    <a href="https://home.angaara.app">homepage</a>.
+  </p>
+
+  <p>
+    The code is open source under AGPL-3.0. If you find a security issue, I want to hear about
+    it, and if you build a bot, lmk.
+  </p>
+
+</div>
+</body>
+</html>
