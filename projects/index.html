@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projects · Ayush Sreejith</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+<h1>Ayush Sreejith</h1>
+<div class="nav">[ <a href="../">Home</a> | <b>Projects</b> | <a href="../research/">Research</a> | <a href="../skills/">Skills</a> | <a href="../posts/">Posts</a> ]</div>
+<hr>
+<h2>Projects</h2>
+
+<h3>CakeCFD</h3>
+<p class="meta">C++, Qt5, VTK 9, OpenFOAM 2412, OpenCASCADE, TENO schemes; was quite a pickle to implment</p>
+<p>A full CFD workflow from CAD import through meshing, solving, and analysis, with TENO convection schemes and a native Qt5 + VTK viewport. Open source under GPLv3.</p>
+<p class="links">[ <a href="https://cakecfd.org">cakecfd.org</a> | <a href="https://github.com/CakeCFD/cake-studio">Cake Studio repo</a> ]</p>
+
+<h3>cakecfd_ai</h3>
+<p class="meta">AI interface &middot; Python, Claude API, agentic tooling</p>
+<p>A Python package that lets Claude set up, run, and interpret a CakeCFD simulation from natural language. Just for funsies :D</p>
+<p class="links">[ <a href="https://github.com/CakeCFD/cakecfd-ai">Repo</a> | <a href="https://pypi.org/project/cakecfd-ai/">PyPI</a> ]</p>
+
+<h3>Cross-Platform Installer</h3>
+<p class="meta">Distribution &middot; GitHub Actions, WSL2, CI/CD</p>
+<p>Ships the CFD suite natively on Linux and through WSL2 on Windows, built and released by GitHub Actions.</p>
+
+<h3>jan-terminal-mcp</h3>
+<p class="meta">Local AI tooling &middot; Python, MCP, QLoRA fine-tuning</p>
+<p>An MCP server that lets a local Jan AI model run commands, edit files, and execute code, fully offline. Ships with a fine-tuned 4B model that calls the tools reliably. Hobby project</p>
+<p class="links">[ <a href="https://github.com/Trigodil/jan-terminal-mcp">Repo</a> ]</p>
+
+<h2>Security</h2>
+
+<h3>archinstall vulnerability</h3>
+<p class="meta">Responsible disclosure &middot; Arch Linux</p>
+<p>Reported a vulnerability in Arch Linux's archinstall to the Arch security team. Fixed upstream by enabling TLS verification.</p>
+<p class="links">[ <a href="https://github.com/archlinux/archinstall/pull/4790">archinstall PR #4790</a> ]</p>
+<hr>
+<address>Ayush Sreejith &middot; ayush.research [at] aster [dot] cx</address>
+<p class="foot">Last modified: <span id="lm"></span></p>
+</div>
+<script>document.getElementById('lm').textContent = new Date(document.lastModified).toDateString();</script>
+</body>
+</html>

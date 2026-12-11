@@ -1,0 +1,44 @@
+/* Late-90s research homepage look. Times and default-blue links are the point. */
+body{
+  margin: 0; background: #fff; color: #000;
+  font: 18px/1.5 'Times New Roman', Times, serif;
+}
+.page{ max-width: 46em; margin: 0 auto; padding: 24px 20px 40px; }
+::selection{ background: #000080; color: #fff; }
+a{ color: #0000ee; }
+a:visited{ color: #551a8b; }
+a:hover{ color: #e00; }
+a:focus-visible{ outline: 1px dotted #000; }
+
+h1{ text-align: center; font-size: 2.1em; margin: 10px 0 2px; font-weight: bold; }
+h2{ font-size: 1.4em; margin: 1.6em 0 .4em; }
+h3{ font-size: 1.1em; margin: 1.3em 0 .2em; }
+hr{ border: 0; border-top: 3px ridge #aaa; margin: 18px 0; }
+p{ margin: 0 0 .9em; }
+ul{ margin: 0 0 1em; }
+.sub{ text-align: center; font-style: italic; margin: 0; }
+
+.nav{ text-align: center; font-size: .95em; margin: 12px 0 0; }
+.nav b{ color: #000; }
+
+.meta{ font-size: .85em; color: #444; margin: -.1em 0 .4em; }
+.links{ font-size: .95em; }
+
+table.data{ border-collapse: collapse; margin: .4em 0 1.2em; }
+table.data th, table.data td{ border: 1px solid #808080; padding: 4px 10px; text-align: left; vertical-align: top; }
+table.data th{ background: #e0e0e0; }
+
+pre{ font: 15px 'Courier New', Courier, monospace; background: #f0f0f0; border: 1px solid #ccc; padding: 8px 12px; overflow-x: auto; }
+
+figure{ margin: 1.2em 0; text-align: center; }
+figure img, figure svg{ max-width: 100%; height: auto; border: 1px solid #999; background: #fff; }
+figcaption{ font-size: .85em; margin-top: 4px; }
+
+dl.skills{ margin: .4em 0 1.2em; }
+dl.skills dt{ font-weight: bold; margin-top: .6em; }
+dl.skills dd{ margin: 0 0 0 2em; }
+
+details summary{ cursor: pointer; color: #0000ee; text-decoration: underline; }
+
+address{ font-size: .85em; }
+.foot{ font-size: .85em; text-align: center; }
